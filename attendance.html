@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Attendance</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body onload="initAttendance()">
+
+  <nav class="topbar">
+    <div class="brand">📘 Attendance Panel</div>
+    <div id="navActions"></div>
+  </nav>
+
+  <main class="main">
+    <div class="container card" id="attBody">
+      <!-- injected -->
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    function initAttendance() {
+      const user = JSON.parse(localStorage.getItem('loggedInUser'));
+      if (!user) { location.href = 'index.html'; return; }
+
+      document.getElementById('navActions').innerHTML = `
+        <span class="muted">${user.role.toUpperCase()} — ${user.name}</span>
+        <button class="btn ghost" onclick="goto('home.html')">Home</button>
+        <button class="btn secondary" onclick="logoutUser()">Logout</button>
+      `;
+
+      if (user.role === 'teacher') renderTeacherAttendance();
+      else renderStudentAttendance(user);
+    }
+
+
+    /* -----------------------------------------
+       STUDENT VIEW
+    ------------------------------------------*/
+    function renderStudentAttendance(stu) {
+      let attendance = JSON.parse(localStorage.getItem('attendance')) || {};
+      let rec = attendance[stu.roll] || [];
+
+      let html = `
+        <h2>My Attendance</h2>
+        <p class="muted">Roll: ${stu.roll}</p>
+        <table class="tbl">
+          <tr><th>Date</th><th>Subject</th><th>Status</th></tr>
+      `;
+
+      rec.forEach(a => {
+        html += `
+          <tr>
+            <td>${a.date}</td>
+            <td>${a.subject}</td>
+            <td>${a.status}</td>
+          </tr>
+        `;
+      });
+
+      html += `</table>`;
+      document.getElementById('attBody').innerHTML = html;
+    }
+
+
+    /* -----------------------------------------
+       TEACHER VIEW
+    ------------------------------------------*/
+    function renderTeacherAttendance() {
+      let students = JSON.parse(localStorage.getItem('students')) || [];
+
+      let html = `
+        <h2>Attendance Management</h2>
+
+        <div class="row">
+          <select id="rollSel">
+            <option value="">Select Student (roll)</option>
+            ${students.map(s => `<option value="${s.roll}">${s.roll} — ${s.name}</option>`).join('')}
+          </select>
+
+          <input type="date" id="attDate">
+          <select id="attSub">
+            <option value="Maths">Maths</option>
+            <option value="English">English</option>
+            <option value="Python">Python</option>
+            <option value="COA">COA</option>
+            <option value="Data Structure">Data Structure</option>
+          </select>
+
+          <select id="attStatus">
+            <option value="Present">Present</option>
+            <option value="Absent">Absent</option>
+          </select>
+
+          <button class="btn" onclick="saveAttendance()">Save</button>
+        </div>
+
+        <hr>
+
+        <h3>All Attendance Entries</h3>
+        <div id="allAttendance"></div>
+      `;
+
+      document.getElementById('attBody').innerHTML = html;
+      renderAllAttendance();
+    }
+
+
+    function saveAttendance() {
+      let roll = document.getElementById('rollSel').value;
+      let date = document.getElementById('attDate').value;
+      let subject = document.getElementById('attSub').value;
+      let status = document.getElementById('attStatus').value;
+
+      if (!roll || !date) {
+        alert("Please select student & date");
+        return;
+      }
+
+      let attendance = JSON.parse(localStorage.getItem('attendance')) || {};
+
+      if (!attendance[roll]) attendance[roll] = [];
+
+      // PUSH DATA
+      attendance[roll].push({ date, subject, status });
+
+      localStorage.setItem('attendance', JSON.stringify(attendance));
+      alert("Attendance saved successfully!");
+      renderAllAttendance();
+    }
+
+
+    function renderAllAttendance() {
+      let attendance = JSON.parse(localStorage.getItem('attendance')) || {};
+
+      let html = `<table class="tbl">
+        <tr><th>Roll</th><th>Date</th><th>Subject</th><th>Status</th></tr>
+      `;
+
+      Object.keys(attendance).forEach(roll => {
+        attendance[roll].forEach(a => {
+          html += `
+            <tr>
+              <td>${roll}</td>
+              <td>${a.date}</td>
+              <td>${a.subject}</td>
+              <td>${a.status}</td>
+            </tr>
+          `;
+        });
+      });
+
+      html += `</table>`;
+      document.getElementById('allAttendance').innerHTML = html;
+    }
+  </script>
+</body>
+</html>

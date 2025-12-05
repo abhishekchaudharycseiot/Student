@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Portal — Signup</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="card auth-card">
+      <div class="brand">🎓 Smart Student Portal</div>
+      <h2>Create an account</h2>
+      <p class="muted">Use a valid Gmail address</p>
+
+      <select id="signupRole">
+        <option value="">Select Role</option>
+        <option value="student">Student</option>
+        <option value="teacher">Teacher</option>
+      </select>
+
+      <input id="signupName" type="text" placeholder="Full Name" />
+      <input id="signupFather" type="text" placeholder="Father's Name (students only)" />
+      <input id="signupMother" type="text" placeholder="Mother's Name (students only)" />
+      <input id="signupRoll" type="text" placeholder="Roll Number (students only)" />
+      <input id="signupMobile" type="tel" placeholder="Mobile Number" />
+      <input id="signupAddress" type="text" placeholder="Address" />
+      <input id="signupEmail" type="email" placeholder="Email (example@gmail.com)" />
+      <input id="signupPass" type="password" placeholder="Password" />
+
+      <button class="btn primary" id="signupBtn">Signup</button>
+      <div class="row small-gap">
+        <p>Already have an account?</p>
+        <a class="link" href="index.html">Login</a>
+      </div>
+
+      <p class="small muted">Teachers: Fill Name, Email, Mobile. Students: fill all fields including Roll No.</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    document.getElementById('signupBtn').addEventListener('click', signupUser);
+  </script>
+</body>
+</html>

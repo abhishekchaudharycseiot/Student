@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Marks — Student Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body onload="initMarks()">
+  <nav class="topbar">
+    <div class="brand">🎓 Smart Student Portal</div>
+    <div class="nav-actions" id="navMarks"></div>
+  </nav>
+
+  <main class="main">
+    <div class="container card">
+      <h2 id="marksTitle">Marks</h2>
+
+      <div id="teacherControls" style="display:none;">
+        <div class="row">
+          <input id="searchMark" placeholder="Search student by roll or name" />
+          <button class="btn" onclick="searchStudentForMarks()">Search</button>
+          <button class="btn ghost" onclick="renderAllStudentsInMarks()">Show All</button>
+        </div>
+
+        <div id="studentFound"></div>
+        <div id="markForm" style="display:none;">
+          <h3>Enter marks (out of 100)</h3>
+          <select id="subjectSelect">
+            <option value="Maths">Maths</option>
+            <option value="English">English</option>
+            <option value="Python">Python</option>
+            <option value="COA">COA</option>
+            <option value="Data Structure">Data Structure</option>
+          </select>
+          <input id="markValue" type="number" placeholder="Marks (0-100)" />
+          <button class="btn" onclick="saveMark()">Save Mark</button>
+        </div>
+      </div>
+
+      <div id="studentMarksView">
+        <h3>Marks Table</h3>
+        <table id="marksTable">
+          <thead><tr><th>Student</th><th>Roll</th><th>Maths</th><th>English</th><th>Python</th><th>COA</th><th>Data Structure</th><th>%</th><th>Action</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="row">
+        <button class="btn secondary" onclick="goto('home.html')">Back</button>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    function initMarks(){
+      const user = JSON.parse(localStorage.getItem('loggedInUser'));
+      if (!user) { location.href='index.html'; return; }
+      const nav = document.getElementById('navMarks');
+      nav.innerHTML = `<button class="btn ghost" onclick="goto('home.html')">Home</button><button class="btn secondary" onclick="logoutUser()">Logout</button>`;
+
+      if (user.role==='teacher'){
+        document.getElementById('teacherControls').style.display='block';
+        renderAllStudentsInMarks();
+      } else {
+        document.getElementById('teacherControls').style.display='none';
+        renderMarksForStudent(user.email);
+      }
+    }
+  </script>
+</body>
+</html>

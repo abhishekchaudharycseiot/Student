@@ -1,0 +1,64 @@
+/* Global */
+:root{
+  --bg1: linear-gradient(135deg,#667eea,#764ba2);
+  --card: rgba(255,255,255,0.06);
+  --glass: rgba(255,255,255,0.08);
+  --muted: rgba(255,255,255,0.9);
+  --accent: #00c9a7;
+  --accent-2: #38f9d7;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Poppins',sans-serif}
+body{
+  min-height:100vh;
+  background:var(--bg1);
+  color:#fff;
+}
+
+/* Topbar */
+.topbar{
+  display:flex;justify-content:space-between;align-items:center;padding:18px 32px;background:rgba(0,0,0,0.18);backdrop-filter:blur(8px);
+}
+.brand{font-weight:700;font-size:18px}
+.nav-actions{display:flex;gap:10px;align-items:center}
+
+/* Auth layout */
+.auth-wrap{display:flex;align-items:center;justify-content:center;min-height:92vh}
+.auth-card{width:360px;padding:28px;border-radius:14px;background:var(--card);box-shadow:0 10px 30px rgba(0,0,0,0.25);text-align:center}
+.brand{margin-bottom:6px}
+.muted{color:rgba(255,255,255,0.85);margin-bottom:12px}
+.small{font-size:13px;color:rgba(255,255,255,0.85)}
+
+/* inputs & buttons */
+input, select, textarea{width:100%;padding:10px 12px;margin:10px 0;border-radius:10px;border:none;font-size:15px;background:#fff;color:#222}
+.btn{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:600}
+.btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#012}
+.btn.secondary{background:linear-gradient(90deg,#ff758c,#ff7eb3);color:#061}
+.btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.08)}
+
+/* main container */
+.main{padding:30px 18px}
+.container{max-width:1100px;margin:20px auto;background:var(--card);padding:22px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.25)}
+
+/* grid & tiles */
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+.tile{background:var(--glass);padding:16px;border-radius:10px}
+
+/* table */
+table{width:100%;border-collapse:collapse;margin-top:12px;background:transparent}
+th,td{padding:10px;border-bottom:1px solid rgba(255,255,255,0.06);text-align:center}
+th{background:rgba(255,255,255,0.02);font-weight:600}
+
+/* small helpers */
+.row{display:flex;gap:10px;align-items:center}
+.small-gap{gap:6px}
+.muted small{opacity:0.9}
+
+/* results search area */
+#searchResults .card{margin-top:12px;padding:12px;background:rgba(0,0,0,0.18);border-radius:10px}
+
+/* responsive */
+@media(max-width:800px){
+  .nav-actions{display:flex;flex-wrap:wrap}
+  .auth-card{width:92%}
+  .container{margin:12px}
+}

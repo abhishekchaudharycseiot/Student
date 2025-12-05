@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Profile — Student Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body onload="initProfile()">
+  <nav class="topbar">
+    <div class="brand">🎓 Smart Student Portal</div>
+    <div class="nav-actions" id="navActionsProfile"></div>
+  </nav>
+
+  <main class="main">
+    <div class="container card">
+      <h2 id="profileTitle">Profile</h2>
+
+      <div id="teacherSearchArea" style="display:none;">
+        <div class="row">
+          <input id="profSearch" placeholder="Search student by roll or name" />
+          <button class="btn" onclick="profSearch()">Search</button>
+          <button class="btn ghost" onclick="clearProfileSearch()">Clear</button>
+        </div>
+      </div>
+
+      <div id="profileForm">
+        <input id="pName" placeholder="Full Name" />
+        <input id="pFather" placeholder="Father's Name" />
+        <input id="pMother" placeholder="Mother's Name" />
+        <input id="pRoll" placeholder="Roll Number" />
+        <input id="pMobile" placeholder="Mobile Number" />
+        <input id="pAddress" placeholder="Address" />
+        <input id="pEmail" placeholder="Email" disabled />
+        <div class="row">
+          <button class="btn" id="saveProfileBtn">Save</button>
+          <button class="btn secondary" onclick="goto('home.html')">Back</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    function initProfile(){
+      const user = JSON.parse(localStorage.getItem('loggedInUser'));
+      if (!user) { location.href='index.html'; return; }
+
+      const nav = document.getElementById('navActionsProfile');
+      nav.innerHTML = `<button class="btn ghost" onclick="goto('home.html')">Home</button><button class="btn secondary" onclick="logoutUser()">Logout</button>`;
+
+      if (user.role==='teacher'){
+        document.getElementById('teacherSearchArea').style.display='block';
+        // teacher view: empty until search
+        clearProfileForm();
+        document.getElementById('profileTitle').innerText='Student Profile (Teacher)';
+        document.getElementById('saveProfileBtn').innerText='Save (Create/Update)';
+      } else {
+        // show student's own profile
+        fillProfileForm(user);
+        document.getElementById('pEmail').value = user.email;
+        document.getElementById('profileTitle').innerText='Your Profile';
+      }
+
+      document.getElementById('saveProfileBtn').addEventListener('click', saveProfile);
+    }
+
+    function clearProfileForm(){
+      ['pName','pFather','pMother','pRoll','pMobile','pAddress','pEmail'].forEach(id=>document.getElementById(id).value='');
+    }
+
+    function fillProfileForm(u){
+      document.getElementById('pName').value = u.name||'';
+      document.getElementById('pFather').value = u.info?.father||'';
+      document.getElementById('pMother').value = u.info?.mother||'';
+      document.getElementById('pRoll').value = u.roll||'';
+      document.getElementById('pMobile').value = u.info?.mobile||u.mobile||'';
+      document.getElementById('pAddress').value = u.info?.address||'';
+      document.getElementById('pEmail').value = u.email||'';
+    }
+
+    function profSearch(){
+      const q = document.getElementById('profSearch').value.trim().toLowerCase();
+      if (!q) return alert('Enter roll or name to search');
+      const users = JSON.parse(localStorage.getItem('users')||'[]');
+      const found = users.find(u => (u.role==='student') && ( (u.roll||'').toLowerCase()===q || (u.name||'').toLowerCase().includes(q) ));
+      if (!found) return alert('Student not found');
+      fillProfileForm(found);
+      document.getElementById('pEmail').value = found.email;
+    }
+
+    function clearProfileSearch(){ clearProfileForm(); }
+
+    function saveProfile(){
+      const name = document.getElementById('pName').value.trim();
+      const father = document.getElementById('pFather').value.trim();
+      const mother = document.getElementById('pMother').value.trim();
+      const roll = document.getElementById('pRoll').value.trim();
+      const mobile = document.getElementById('pMobile').value.trim();
+      const address = document.getElementById('pAddress').value.trim();
+      const email = document.getElementById('pEmail').value.trim();
+
+      const logged = JSON.parse(localStorage.getItem('loggedInUser'));
+      if (!logged) { location.href='index.html'; return; }
+
+      // If teacher saving, email might be filled & different; if student saving, email locked
+      let targetEmail = email || logged.email;
+
+      if (!targetEmail) return alert('Email required (search student or use profile).');
+
+      if (!targetEmail.endsWith('@gmail.com')) return alert('Only Gmail allowed.');
+
+      // update users list
+      const users = JSON.parse(localStorage.getItem('users')||'[]');
+      let idx = users.findIndex(u=>u.email===targetEmail);
+      if (idx===-1){
+        // create student user (teacher uses Save to create student)
+        if (!roll || !name) return alert('Student must have name and roll.');
+        users.push({ name, email: targetEmail, pass: 'student123', role:'student', roll, mobile, info: { father, mother, mobile, address } });
+      } else {
+        // update existing
+        users[idx].name = name || users[idx].name;
+        users[idx].roll = roll || users[idx].roll;
+        users[idx].mobile = mobile || users[idx].mobile;
+        users[idx].info = users[idx].info || {};
+        users[idx].info.father = father;
+        users[idx].info.mother = mother;
+        users[idx].info.address = address;
+      }
+      localStorage.setItem('users', JSON.stringify(users));
+
+      // If it's the logged-in student's own profile, update loggedInUser object too
+      if (logged.email === targetEmail) {
+        const updated = users.find(u=>u.email===targetEmail);
+        localStorage.setItem('loggedInUser', JSON.stringify(updated));
+      }
+
+      alert('Profile saved.');
+    }
+  </script>
+</body>
+</html>

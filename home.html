@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard | Smart Student Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body onload="initHome()">
+  <!-- 🔝 Top Navigation -->
+  <nav class="topbar">
+    <div class="brand">🎓 Smart Student Portal</div>
+    <div class="nav-actions" id="navActions"></div>
+  </nav>
+
+  <!-- 🏠 Main Content -->
+  <main class="main">
+    <div class="container card" id="dashCard"></div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    function initHome() {
+      const user = JSON.parse(localStorage.getItem('loggedInUser'));
+      if (!user) {
+        alert("⚠️ Please login first!");
+        location.href = 'index.html';
+        return;
+      }
+
+      // 🔹 Navigation Buttons (role-based)
+      const nav = document.getElementById('navActions');
+      nav.innerHTML = `
+        <span class="muted">${user.role.toUpperCase()} — ${user.name}</span>
+        <button class="btn ghost" onclick="goto('profile.html')">Profile</button>
+        ${
+          user.role === 'teacher'
+            ? `
+              <button class="btn" onclick="goto('marks.html')">Manage Marks</button>
+              <button class="btn" onclick="goto('attendance.html')">Attendance</button>
+            `
+            : `
+              <button class="btn" onclick="goto('marks.html')">My Marks</button>
+              <button class="btn" onclick="goto('attendance.html')">My Attendance</button>
+            `
+        }
+        <button class="btn secondary" onclick="logoutUser()">Logout</button>
+      `;
+
+      // 🔹 Dashboard Card
+      const card = document.getElementById('dashCard');
+      if (user.role === 'teacher') {
+        card.innerHTML = `
+          <h2>👩‍🏫 Teacher Dashboard</h2>
+          <p class="muted">Search students, manage marks & attendance records.</p>
+          <div class="row">
+            <input id="searchInput" placeholder="🔍 Search by Name or Roll Number" />
+            <button class="btn" onclick="searchStudents()">Search</button>
+            <button class="btn ghost" onclick="renderAllStudents()">Show All</button>
+          </div>
+          <div id="searchResults" class="results"></div>
+        `;
+        renderAllStudents(); // Auto show all students on load
+      } else {
+        card.innerHTML = `
+          <h2>Welcome, ${user.name} 👋</h2>
+          <p class="muted">Roll: ${user.roll || '-'} | Email: ${user.email}</p>
+          <div class="grid-3">
+            <div class="tile">
+              <h3>🧾 Profile</h3>
+              <p class="muted">View and update your profile details.</p>
+              <button class="btn" onclick="goto('profile.html')">Open Profile</button>
+            </div>
+            <div class="tile">
+              <h3>📊 Marks</h3>
+              <p class="muted">Check your subject marks and percentage.</p>
+              <button class="btn" onclick="goto('marks.html')">View Marks</button>
+            </div>
+            <div class="tile">
+              <h3>🗓️ Attendance</h3>
+              <p class="muted">Track your daily subject attendance.</p>
+              <button class="btn" onclick="goto('attendance.html')">View Attendance</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>

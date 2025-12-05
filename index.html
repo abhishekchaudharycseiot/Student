@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Portal — Login</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="card auth-card">
+      <div class="brand">🎓 Smart Student Portal</div>
+      <h2>Welcome back</h2>
+      <p class="muted">Login with your Gmail account</p>
+
+      <input id="loginEmail" type="email" placeholder="Email (example@gmail.com)" />
+      <input id="loginPass" type="password" placeholder="Password" />
+      <select id="loginRole">
+        <option value="">Select Role</option>
+        <option value="student">Student</option>
+        <option value="teacher">Teacher</option>
+      </select>
+
+      <button class="btn primary" id="loginBtn">Login</button>
+      <div class="row small-gap">
+        <p>New here?</p>
+        <a class="link" href="signup.html">Create account</a>
+      </div>
+
+      <p class="small muted">Note: Only <b>@gmail.com</b> addresses allowed.</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    document.getElementById('loginBtn').addEventListener('click', loginUser);
+    // ensure at least one teacher exists for demo
+    (function ensureTeacher(){
+      const users = JSON.parse(localStorage.getItem('users')||'[]');
+      if (!users.find(u=>u.role==='teacher')) {
+        users.push({ name:'Demo Teacher', email:'teacher.demo@gmail.com', pass:'teacher123', role:'teacher', mobile:'', info:{} });
+        localStorage.setItem('users', JSON.stringify(users));
+      }
+    })();
+  </script>
+</body>
+</html>
